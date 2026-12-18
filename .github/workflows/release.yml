@@ -1,0 +1,24 @@
+# Joins the app pieces in parts/ into Easy-Writer.apk and publishes it as release v2.0 (runs on GitHub, not on your PC).
+name: Publish Easy Writer app
+on:
+  push:
+    paths: ['parts/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join the pieces
+        run: |
+          cat parts/p00 parts/p01 parts/p02 parts/p03 parts/p04 parts/p05 parts/p06 parts/p07 parts/p08 parts/p09 parts/p10 parts/p11 > Easy-Writer.apk
+          ls -l Easy-Writer.apk
+          sha256sum Easy-Writer.apk
+      - name: Publish release v2.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v2.0 --yes --cleanup-tag || true
+          gh release create v2.0 Easy-Writer.apk --title "Easy Writer 2.0" --notes "Easy Writer 2.0 for Android. 3 days free on every phone. Powered by Engr. Isiaka A. H. · EASYPLENTY · WhatsApp 0701 558 3317" --latest
