@@ -1,0 +1,28 @@
+{
+  "android": {
+    "version": "2.1",
+    "url": "https://github.com/Easyplenty1/easywriter/releases/download/V2.1/Easy.Writer.v2.1.3.apk",
+    "size": "11.6 MB",
+    "required": false,
+    "notes": [
+      "Ask Easy Writer: ask anything, attach photos, PDF, Word, Excel and PowerPoint",
+      "Faster answers, saved as PDF or Word",
+      "Journal and conference references fixed, plus Continue writing",
+      "Formulas now written normally (β₀, Σ)",
+      "Send feedback and update notices"
+    ]
+  },
+  "pc": {
+    "version": "2.1",
+    "url": "https://github.com/Easyplenty1/easywriter/releases/download/pc-2.1/Easy.Writer.Setup.2.1.exe",
+    "size": "132 MB",
+    "required": false,
+    "notes": [
+      "Ask Easy Writer: ask anything, attach photos, PDF, Word, Excel and PowerPoint",
+      "Faster answers, saved as PDF or Word",
+      "Journal and conference references fixed, plus Continue writing",
+      "Formulas now written normally (β₀, Σ)",
+      "Send feedback and update notices"
+    ]
+  }
+}
