@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questionnaire · Easy Writer</title><meta name="robots" content="noindex">
+<link rel="icon" href="icon.png">
+<style>
+:root{--navy:#0f2a4a;--teal:#0e9f8e;--ink:#1b2633;--mute:#6b7a8c;--line:#dbe3ec}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#eef2f7;color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px}header img{width:32px;height:32px;border-radius:8px;background:#fff}header b{font-size:15px}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}h1{font-size:19px;margin:0 0 6px;color:var(--navy)}.intro{white-space:pre-wrap;font-size:14.5px;line-height:1.5;color:#33475b}.by{color:var(--mute);font-size:13px;margin-top:8px}
+.sec{font-weight:800;color:var(--navy);margin:18px 4px 8px;font-size:15px}
+.q b{display:block;font-size:15px;margin-bottom:8px;line-height:1.4}.q b i{color:var(--mute);font-style:normal;margin-right:4px}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;cursor:pointer;font-size:14.5px}.opt input{width:18px;height:18px;margin:0;flex:none}.opt.on{border-color:var(--teal);background:#e9f7f5}
+.lik{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.lik label{border:1.5px solid var(--line);border-radius:10px;padding:9px 2px;text-align:center;font-size:12px;cursor:pointer;line-height:1.25}.lik label.on{border-color:var(--teal);background:#e9f7f5;font-weight:700}.lik input{display:none}.lik b{display:block;font-size:15px;margin:0}
+textarea,input[type=number]{width:100%;font:15px Arial,sans-serif;border:1px solid var(--line);border-radius:8px;padding:10px}
+button{font:700 16px Arial,sans-serif;border:none;border-radius:12px;padding:14px;width:100%;background:var(--teal);color:#fff;cursor:pointer}button:disabled{opacity:.6}
+.msg{text-align:center;padding:40px 20px;color:var(--mute)}.ok{font-size:54px}
+.prog{position:sticky;top:0;height:5px;background:#d6dde6;z-index:3}.prog i{display:block;height:5px;background:var(--teal);width:0;transition:width .2s}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:20px}
+</style></head><body>
+<div class="prog"><i id="pg"></i></div>
+<header><img src="icon.png" alt=""><b>Research questionnaire</b></header>
+<main id="m"><div class="msg">Loading the questionnaire…</div></main>
+<footer>Made with Easy Writer by Easyplenty</footer>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyYaApQDR34sroCCjVpwzdD3IiL-I85f67sX8eWJ_jJjHTAz5Wi8mSu7NAda9o1vR1A0A/exec';
+var LIK = ['Strongly Agree', 'Agree', 'Undecided', 'Disagree', 'Strongly Disagree'], LIKS = ['SA', 'A', 'U', 'D', 'SD'];
+var id = (location.search.match(/[?&]id=([a-z0-9]+)/) || [])[1] || '', S = null, A = {};
+var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
+var M = document.getElementById('m');
+function msg(h) { M.innerHTML = '<div class="card msg">' + h + '</div>'; }
+if (!id) msg('This link is not complete. Ask the researcher to send it again.');
+else if (localStorage.getItem('sv_done_' + id)) msg('<div class="ok">✅</div><h2>You have already answered</h2><p>Thank you for your time.</p>');
+else fetch(API + '?op=sv_get&id=' + id).then(function (r) { return r.json(); }).then(function (j) {
+  if (j.error) { msg(E(j.error)); return; }
+  if (j.closed) { msg('<h2>This questionnaire is closed</h2><p>Thank you.</p>'); return; }
+  S = j; draw();
+}).catch(function () { msg('Could not load. Check your internet and refresh the page.'); });
+function draw() {
+  var h = '<div class="card"><h1>' + E(S.title) + '</h1><div class="intro">' + E(S.intro) + '</div>' + (S.researcher || S.inst ? '<div class="by">' + E([S.researcher, S.inst].filter(Boolean).join(' · ')) + '</div>' : '') + '</div>', sec = null;
+  S.questions.forEach(function (q, k) {
+    if (q.sec !== sec) { sec = q.sec; if (sec) h += '<div class="sec">' + E(sec) + '</div>'; }
+    h += '<div class="card q"><b><i>' + (k + 1) + '.</i>' + E(q.q) + (q.type === 'many' ? ' <small style="color:#6b7a8c;font-weight:400">(choose all that apply)</small>' : '') + '</b>';
+    if (q.type === 'one' || q.type === 'many') h += q.opts.map(function (o, j) { return '<label class="opt"><input type="' + (q.type === 'one' ? 'radio' : 'checkbox') + '" name="' + q.id + '" value="' + E(o) + '" onchange="pick(this)">' + E(o) + '</label>'; }).join('');
+    else if (q.type === 'likert') h += '<div class="lik">' + LIK.map(function (o, j) { return '<label><input type="radio" name="' + q.id + '" value="' + o + '" onchange="pick(this)"><b>' + LIKS[j] + '</b>' + o + '</label>'; }).join('') + '</div>';
+    else if (q.type === 'number') h += '<input type="number" inputmode="decimal" name="' + q.id + '" oninput="pick(this)">';
+    else h += '<textarea rows="3" name="' + q.id + '" oninput="pick(this)" placeholder="Your answer"></textarea>';
+    h += '</div>';
+  });
+  M.innerHTML = h + '<button id="go" onclick="send()">Submit my answers</button>';
+}
+function pick(el) {
+  var q = el.name, t = el.type;
+  if (t === 'checkbox') A[q] = Array.prototype.slice.call(document.querySelectorAll('input[name="' + q + '"]:checked')).map(function (x) { return x.value; });
+  else A[q] = el.value;
+  document.querySelectorAll('input[name="' + q + '"]').forEach(function (x) { if (x.parentNode.tagName === 'LABEL') x.parentNode.classList.toggle('on', x.checked); });
+  var done = S.questions.filter(function (x) { var v = A[x.id]; return v != null && v !== '' && !(Array.isArray(v) && !v.length); }).length;
+  document.getElementById('pg').style.width = (100 * done / S.questions.length) + '%';
+}
+function send() {
+  var miss = S.questions.filter(function (x) { var v = A[x.id]; return x.type !== 'text' && (v == null || v === '' || Array.isArray(v) && !v.length); }).length;
+  if (miss && !confirm(miss + ' question' + (miss > 1 ? 's are' : ' is') + ' not answered. Submit anyway?')) return;
+  var b = document.getElementById('go'); b.disabled = true; b.textContent = 'Sending…';
+  fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({op: 'sv_answer', id: id, a: A})}).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.error) { b.disabled = false; b.textContent = 'Submit my answers'; alert(j.error); return; }
+    localStorage.setItem('sv_done_' + id, '1'); window.scrollTo(0, 0);
+    msg('<div class="ok">✅</div><h2>Thank you!</h2><p>Your answers have been sent.</p>');
+  }).catch(function () { b.disabled = false; b.textContent = 'Submit my answers'; alert('Not sent. Check your internet and try again.'); });
+}
+</script></body></html>

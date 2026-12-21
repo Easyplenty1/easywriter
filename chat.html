@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Project chat · Easy Writer</title><meta name="robots" content="noindex">
+<link rel="icon" href="icon.png">
+<style>
+:root{--navy:#0f2a4a;--teal:#0e9f8e;--ink:#1b2633;--mute:#6b7a8c;--line:#dbe3ec}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#eef2f7;color:var(--ink);display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex:none}header img{width:34px;height:34px;border-radius:8px;background:#fff}header .w{flex:1;min-width:0}header b{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header small{display:block;opacity:.8;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;padding:8px 10px;font:700 12px Arial;cursor:pointer}
+#wrap{flex:1;display:flex;max-width:1000px;width:100%;margin:0 auto;min-height:0}
+#side{width:290px;background:#fff;border-right:1px solid var(--line);overflow-y:auto;flex:none}#side h4{margin:12px 14px 6px;color:var(--mute);font-size:12px;text-transform:uppercase}
+.ci{padding:10px 14px;border-bottom:1px solid #f0f3f7;cursor:pointer}.ci.on{background:#e8f6f3}.ci b{display:block;font-size:14px}.ci span{font-size:12px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci i{float:right;background:#e0245e;color:#fff;font:700 11px Arial;border-radius:10px;padding:1px 6px;font-style:normal}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:#ece5dd}
+#list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px}
+.day{align-self:center;background:#e1eef8;color:#3d5a73;font-size:11px;padding:3px 10px;border-radius:8px;margin:8px 0 4px}
+.m{max-width:78%;padding:6px 9px 4px;border-radius:10px;font-size:14.5px;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.08);overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:#dcf8c6;border-top-right-radius:2px}.m.th{align-self:flex-start;background:#fff;border-top-left-radius:2px}.m.pend{opacity:.7}
+.m a{color:#0b63c5}.t{font-size:10.5px;color:#7a8a99;text-align:right;margin-top:2px}.t i{font-style:normal}.t i.s{color:#34b7f1}
+.q{border-left:3px solid var(--teal);background:rgba(0,0,0,.05);padding:3px 7px;border-radius:4px;font-size:12px;margin-bottom:4px}
+.img{min-width:150px;min-height:60px;border-radius:8px;overflow:hidden;cursor:pointer;background:#dfe6ec;display:flex;align-items:center;justify-content:center;margin-bottom:3px}.img img{display:block;max-width:260px;max-height:300px;width:100%;object-fit:cover}.img span{font-size:12px;color:#456;padding:18px}
+.file{display:flex;flex-direction:column;background:rgba(0,0,0,.05);border-radius:8px;padding:8px 10px;cursor:pointer;margin-bottom:3px}.file small{color:#678;font-size:11px}
+#in{display:flex;align-items:flex-end;gap:6px;padding:8px;background:#f0f2f5;border-top:1px solid var(--line);flex:none}
+#tx{flex:1;resize:none;border:0;border-radius:20px;padding:10px 14px;font:15px Arial,sans-serif;max-height:130px;outline:none}
+.ic{width:42px;height:42px;border-radius:50%;border:0;background:transparent;font-size:20px;cursor:pointer;flex:none}.go{background:var(--teal);color:#fff;font-size:18px}
+.empty{margin:auto;text-align:center;color:#556;font-size:14px;background:#fff8d6;border-radius:10px;padding:14px;max-width:320px}
+.msg{margin:auto;text-align:center;padding:30px 20px;color:var(--mute);max-width:420px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1b2633;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;display:none;z-index:9}
+.view{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:8}.view img{max-width:100%;max-height:84vh}.view button{background:#fff;border:0;border-radius:8px;padding:9px 14px;font:700 14px Arial;cursor:pointer}
+.dim{position:fixed;inset:0;background:rgba(10,22,40,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:7}.dlg{background:#fff;border-radius:14px;padding:18px;max-width:360px;width:100%}.dlg h3{margin:0 0 8px;color:var(--navy)}.dlg input{width:100%;font:15px Arial;border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0 12px}.dlg button{font:700 14px Arial;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;background:var(--teal);color:#fff;width:100%}
+@media(max-width:700px){#side{display:none}#side.show{display:block;position:fixed;top:54px;left:0;bottom:0;z-index:6;width:86%;box-shadow:0 0 30px rgba(0,0,0,.3)}}
+</style></head><body>
+<header><img src="icon.png" alt=""><div class="w"><b id="hN">Easy Writer · Project chat</b><small id="hS">by Easyplenty</small></div><button id="bApp" style="display:none">Open in app</button><button id="bList" style="display:none">☰ Chats</button></header>
+<div id="wrap"><div id="side"></div><div id="main"><div class="msg" id="ld">Opening the chat…</div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyYaApQDR34sroCCjVpwzdD3IiL-I85f67sX8eWJ_jJjHTAz5Wi8mSu7NAda9o1vR1A0A/exec';
+var APP = 'ng.easyplenty.projectwriter', DL = 'https://easyplenty1.github.io/easywriter/';
+var CH = load(), cur = null, FILES = {}, busy = false, timer = null;
+var name = localStorage.getItem('chName') || '';
+function load() { try { return JSON.parse(localStorage.getItem('chats') || '[]'); } catch (e) { return []; } }
+function keep() { try { localStorage.setItem('chats', JSON.stringify(CH)); } catch (e) { CH.forEach(function (c) { c.msgs = c.msgs.slice(-150); }); try { localStorage.setItem('chats', JSON.stringify(CH)); } catch (e2) {} } }
+function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+function $(s) { return document.querySelector(s); }
+function toast(t) { var x = $('#toast'); x.textContent = t; x.style.display = 'block'; clearTimeout(x._t); x._t = setTimeout(function () { x.style.display = 'none'; }, 2600); }
+function call(q, body) {
+  var o = body ? {method: 'POST', body: JSON.stringify(body), headers: {'Content-Type': 'text/plain;charset=utf-8'}} : {};
+  return fetch(API + (q ? '?' + q : ''), o).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error); return j; });
+}
+function other(c) { return c.role === 'l' ? (c.student || 'Student') : (c.lecturer || 'Supervisor'); }
+function time(t) { var d = new Date(t); return (d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + ', ') + d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}); }
+function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function pull(c) {
+  return call('op=ch_get&id=' + c.id + '&k=' + c.k + '&after=' + (c.seq || 0)).then(function (j) {
+    c.role = j.role; c.title = j.title; c.student = j.student; c.lecturer = j.lecturer; c.seen = j.seen || {};
+    var n = 0; (j.msgs || []).forEach(function (m) { if (m.n > (c.seq || 0)) { c.msgs.push(m); n++; if (m.by !== c.role && c !== cur) c.unread = (c.unread || 0) + 1; } });
+    if (n) c.seq = c.msgs[c.msgs.length - 1].n; if (c.msgs.length > 400) c.msgs = c.msgs.slice(-400);
+    return n;
+  });
+}
+function side() {
+  $('#side').innerHTML = '<h4>My chats</h4>' + CH.map(function (c) { var l = c.msgs[c.msgs.length - 1]; return '<div class="ci' + (c === cur ? ' on' : '') + '" data-id="' + c.id + '">' + (c.unread ? '<i>' + c.unread + '</i>' : '') + '<b>' + E(other(c)) + '</b><span>' + E(c.title || '') + '</span><span>' + (l ? E(l.x || (l.f ? (l.f.img ? '📷 Photo' : '📎 ' + l.f.name) : '')) : 'No messages yet') + '</span></div>'; }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.ci'), function (d) { d.onclick = function () { location.hash = 'c=' + d.dataset.id + '&k=' + CH.filter(function (c) { return c.id === d.dataset.id; })[0].k; $('#side').classList.remove('show'); }; });
+  $('#bList').style.display = CH.length > 1 ? '' : 'none';
+}
+function bubble(c, m) {
+  var me = m.by === c.role, seen = me && (c.seen || {})[c.role === 'l' ? 's' : 'l'] >= m.n;
+  var f = m.f ? (m.f.img ? '<div class="img" data-f="' + E(m.f.id) + '">' + (FILES[m.f.id] ? '<img src="' + FILES[m.f.id] + '">' : '<span>📷 Loading the photo…</span>') + '</div>' : '<div class="file" data-f="' + E(m.f.id) + '">📎 <b>' + E(m.f.name) + '</b><small>' + size(m.f.size || 0) + ' · tap to download</small></div>') : '';
+  return '<div class="m ' + (me ? 'me' : 'th') + (m.pending ? ' pend' : '') + '">' + (m.q ? '<div class="q">' + E(m.q) + '</div>' : '') + f + (m.x ? '<div>' + E(m.x).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, '<br>') + '</div>' : '') +
+    '<div class="t">' + time(m.at) + (me ? ' <i class="' + (seen ? 's' : '') + '">' + (m.pending ? '🕓' : seen ? '✓✓' : '✓') + '</i>' : '') + '</div></div>';
+}
+function draw(keep) {
+  var L = $('#list'); if (!L || !cur) return; var end = L.scrollHeight - L.scrollTop - L.clientHeight < 80, day = '', h = [];
+  cur.msgs.forEach(function (m) { var d = new Date(m.at).toDateString(); if (d !== day) { day = d; h.push('<div class="day">' + (d === new Date().toDateString() ? 'Today' : new Date(m.at).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'})) + '</div>'); } h.push(bubble(cur, m)); });
+  L.innerHTML = h.join('') || '<div class="empty">' + (cur.role === 'l' ? 'Write to your student here. They get your message in their Easy Writer app.' : 'Write to your supervisor here.') + '</div>';
+  if (!keep || end) L.scrollTop = L.scrollHeight;
+  Array.prototype.forEach.call(L.querySelectorAll('[data-f]'), function (b) {
+    b.onclick = function () { getFile(b.dataset.f, true); };
+    if (b.className === 'img' && !FILES[b.dataset.f] && !/^tmp/.test(b.dataset.f) && !b._a) { b._a = 1; getFile(b.dataset.f, false); }
+  });
+}
+function getFile(fid, open) {
+  var m = cur.msgs.filter(function (x) { return x.f && x.f.id === fid; })[0]; if (!m || /^tmp/.test(fid)) return;
+  if (m.f.img && FILES[fid]) { if (open) { var v = document.createElement('div'); v.className = 'view'; v.innerHTML = '<img src="' + FILES[fid] + '"><div><a download="' + E(m.f.name) + '" href="' + FILES[fid] + '"><button>⬇ Save</button></a> <button id="vx">✕ Close</button></div>'; document.body.appendChild(v); v.querySelector('#vx').onclick = function () { v.remove(); }; } return; }
+  if (open) toast('Downloading ' + m.f.name + '…');
+  call('op=ch_file&id=' + cur.id + '&k=' + cur.k + '&f=' + encodeURIComponent(fid)).then(function (j) {
+    var url = 'data:' + j.mime + ';base64,' + j.b64;
+    if (m.f.img) { FILES[fid] = url; draw(true); if (open) getFile(fid, true); }
+    else { var a = document.createElement('a'); a.href = url; a.download = j.name; document.body.appendChild(a); a.click(); a.remove(); }
+  }).catch(function (e) { if (open) toast(e.message); });
+}
+function send(x, file) {
+  var c = cur, m = {n: 1e12 + Date.now(), by: c.role, x: x || '', at: Date.now(), f: file ? {id: 'tmp' + Date.now(), name: file.name, mime: file.mime, size: file.size, img: file.img} : null, pending: true};
+  if (file && file.img) FILES[m.f.id] = 'data:' + file.mime + ';base64,' + file.b64;
+  c.msgs.push(m); draw();
+  call('', {op: 'ch_send', id: c.id, k: c.k, x: x || '', name: c.role === 'l' ? name : '', file: file ? {b64: file.b64, mime: file.mime, name: file.name} : null}).then(function (j) {
+    c.msgs.splice(c.msgs.indexOf(m), 1); if (file && file.img) FILES[j.m.f.id] = FILES[m.f.id];
+    if (!c.msgs.some(function (y) { return y.n === j.m.n; })) c.msgs.push(j.m); c.msgs.sort(function (a, b) { return a.n - b.n; }); c.seq = Math.max(c.seq || 0, j.m.n); keep(); draw(); side();
+  }).catch(function (e) { c.msgs.splice(c.msgs.indexOf(m), 1); draw(); alert('Message not sent: ' + e.message); if (x) $('#tx').value = x; });
+}
+function seenUp() { var top = 0; cur.msgs.forEach(function (m) { if (m.by !== cur.role) top = Math.max(top, m.n); }); if (top > (cur.mySeen || 0)) { cur.mySeen = top; call('', {op: 'ch_seen', id: cur.id, k: cur.k, n: top}).catch(function () {}); } }
+function tick() {
+  if (busy || document.hidden || !cur) return; busy = true; var b = JSON.stringify(cur.seen || {});
+  pull(cur).then(function (n) { busy = false; if (n || JSON.stringify(cur.seen) !== b) { keep(); draw(true); side(); } if (n) seenUp(); }).catch(function () { busy = false; });
+  CH.forEach(function (c) { if (c !== cur) pull(c).then(function (n) { if (n) { keep(); side(); } }).catch(function () {}); });
+}
+function askName(then) {
+  var d = document.createElement('div'); d.className = 'dim'; d.innerHTML = '<div class="dlg"><h3>Your name</h3><div style="font-size:14px;color:#556">How your student will see you, e.g. Engr. Dr. A. Bello</div><input id="nm" value="' + E(name) + '"><button id="ok">Continue</button></div>';
+  document.body.appendChild(d); d.querySelector('#nm').focus();
+  d.querySelector('#ok').onclick = function () { name = d.querySelector('#nm').value.trim(); localStorage.setItem('chName', name); d.remove(); if (then) then(); };
+}
+function open_() {
+  var m = /c=(c[a-z0-9]{8,15})&k=([a-z0-9]{16})/.exec(location.hash);
+  if (!m) { if (CH.length) { location.hash = 'c=' + CH[0].id + '&k=' + CH[0].k; return; } $('#main').innerHTML = '<div class="msg">This link is not complete.<br>Ask the student to send the chat link again from Easy Writer.</div>'; return; }
+  var c = CH.filter(function (x) { return x.id === m[1]; })[0];
+  if (!c) { c = {id: m[1], k: m[2], seq: 0, msgs: [], seen: {}}; }
+  cur = c; c.unread = 0; clearInterval(timer);
+  $('#main').innerHTML = '<div class="msg">Opening the chat…</div>';
+  pull(c).then(function () {
+    if (CH.indexOf(c) < 0) CH.unshift(c); keep();
+    $('#hN').textContent = other(c); $('#hS').textContent = c.title || '';
+    $('#bApp').style.display = /Android/i.test(navigator.userAgent) ? '' : 'none';
+    $('#main').innerHTML = '<div id="list"></div><div id="in"><button class="ic" id="att" title="Photo or file">📎</button><textarea id="tx" rows="1" placeholder="Message"></textarea><button class="ic go" id="go" title="Send">➤</button><input type="file" id="fl" style="display:none" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"></div>';
+    draw(); side(); seenUp();
+    var tx = $('#tx');
+    tx.oninput = function () { tx.style.height = 'auto'; tx.style.height = Math.min(130, tx.scrollHeight) + 'px'; };
+    tx.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey && !/Android|iPhone/i.test(navigator.userAgent)) { e.preventDefault(); $('#go').click(); } };
+    $('#go').onclick = function () { var x = tx.value.trim(); if (!x) return; tx.value = ''; tx.oninput(); send(x); };
+    $('#att').onclick = function () { $('#fl').value = ''; $('#fl').click(); };
+    $('#fl').onchange = function () {
+      var f = $('#fl').files[0]; if (!f) return;
+      if (/^image\//.test(f.type)) {
+        var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var s = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); var b = cv.toDataURL('image/jpeg', 0.85).split(',')[1]; send(tx.value.trim(), {b64: b, mime: 'image/jpeg', name: f.name.replace(/\.[^.]+$/, '') + '.jpg', size: Math.round(b.length * .75), img: true}); tx.value = ''; }; im.src = r.result; }; r.readAsDataURL(f); return;
+      }
+      if (f.size > 4 * 1024 * 1024) { alert('The file is too big. Send files up to 4 MB.'); return; }
+      var r2 = new FileReader(); r2.onload = function () { send(tx.value.trim(), {b64: String(r2.result).split(',')[1], mime: f.type || 'application/octet-stream', name: f.name, size: f.size}); tx.value = ''; }; r2.readAsDataURL(f);
+    };
+    timer = setInterval(tick, 4000);
+    if (c.role === 'l' && !name) askName();
+  }).catch(function (e) { $('#main').innerHTML = '<div class="msg">' + E(e.message) + '</div>'; });
+}
+$('#bList').onclick = function () { $('#side').classList.toggle('show'); };
+$('#bApp').onclick = function () {
+  if (!cur) return;
+  location.href = 'intent://chat?c=' + cur.id + '&k=' + cur.k + '#Intent;scheme=easywriter;package=' + APP + ';S.browser_fallback_url=' + encodeURIComponent(DL) + ';end';
+};
+document.addEventListener('visibilitychange', tick);
+window.onhashchange = open_; open_();
+</script>
+</body></html>
