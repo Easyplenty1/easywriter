@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join a team project – Easy Writer</title>
+<meta property="og:title" content="Join our project in Easy Writer">
+<meta property="og:description" content="Open this link to work on the project with the team in Easy Writer.">
+<meta property="og:image" content="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#1f2d3d;background:#eef2f7;line-height:1.5;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:20px;max-width:430px;width:100%;padding:26px 22px;box-shadow:0 10px 30px rgba(15,42,74,.15);text-align:center}
+img{width:64px;height:64px;border-radius:16px}
+h1{font-size:22px;margin:12px 0 6px;color:#0f2a4a}
+p{font-size:14.5px;color:#4a5868;margin:6px 0}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:none;font-size:16px;font-weight:700;color:#fff;background:#1d5fa8;text-decoration:none;margin-top:14px;cursor:pointer}
+.btn.o{background:#e3f1ff;color:#1d5fa8}
+.code{font-family:monospace;background:#eef2f7;border-radius:10px;padding:10px;margin:12px 0;word-break:break-all;font-size:13.5px}
+ol{text-align:left;font-size:14px;margin:10px 0 0 20px;color:#33475b}
+small{display:block;color:#6b7a8c;margin-top:14px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="icon.png" alt="">
+  <h1>Join the team project</h1>
+  <p>You were invited to work on a project in <b>Easy Writer</b>.</p>
+  <a class="btn" id="open" href="#">Open in Easy Writer</a>
+  <div id="manual">
+    <ol>
+      <li>Open Easy Writer › <b>Project Management</b></li>
+      <li>Tap <b>Join a team project</b></li>
+      <li>Paste this code:</li>
+    </ol>
+    <div class="code" id="code">–</div>
+    <button class="btn o" id="copy">Copy the code</button>
+  </div>
+  <a class="btn o" href="index.html">Don't have Easy Writer? Download it</a>
+  <small>Easy Writer · Easyplenty</small>
+</div>
+<script>
+var m = location.hash.match(/p=([a-z0-9]+)&k=([a-z0-9]+)/i), code = m ? 'EWPM-' + m[1] + '-' + m[2] : '';
+document.getElementById('code').textContent = code || 'This link is not complete. Ask for it again.';
+document.getElementById('open').href = m ? 'easywriter://pm?p=' + m[1] + '&k=' + m[2] : 'index.html';
+document.getElementById('copy').onclick = function () {
+  var b = this; (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { b.textContent = 'Copied ✓'; }, function () { prompt('Copy the code:', code); });
+};
+</script>
+</body>
+</html>
